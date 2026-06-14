@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reverse Sales Tax Calculator Online – Find Pre-Tax Price Instantly</title>
+<meta name="description" content="Free reverse sales tax calculator online. Enter total price and tax rate to instantly find the original price before tax. Supports VAT, GST, and all global tax systems.">
+<meta name="keywords" content="reverse sales tax calculator online, find original price before tax, pre-tax price calculator, VAT reverse calculator, remove tax from price">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161a23;
+  --surface-alt: #1e2330;
+  --border: #2a2f3d;
+  --accent: #00e5a0;
+  --accent-dim: rgba(0,229,160,0.12);
+  --accent-glow: rgba(0,229,160,0.25);
+  --text: #f0f2f7;
+  --muted: #8a91a8;
+  --danger: #ff6b6b;
+  --warn: #ffd166;
+  --radius: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.site-header {
+  border-bottom: 1px solid var(--border);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  background: rgba(13,15,20,0.92);
+  backdrop-filter: blur(14px);
+  z-index: 100;
+}
+
+.logo-mark {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  color: #0d0f14;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
+.logo-text span { color: var(--accent); }
+
+/* HERO */
+.hero {
+  text-align: center;
+  padding: 64px 24px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 300px;
+  background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid rgba(0,229,160,0.2);
+  border-radius: 100px;
+  padding: 5px 14px;
+  margin-bottom: 20px;
+}
+
+.eyebrow::before { content: '●'; font-size: 8px; }
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+  position: relative;
+}
+
+.hero-sub {
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* CALCULATOR WRAPPER */
+.calc-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+/* CALCULATOR CARD */
+.calc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.calc-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media(max-width:600px){ .field-row { grid-template-columns: 1fr; } }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.input-prefix {
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--muted);
+  background: rgba(255,255,255,0.03);
+  border-right: 1px solid var(--border);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.input-box input,
+.input-box select {
+  flex: 1;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  min-width: 0;
+}
+
+.input-box select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* CALCULATE BTN */
+.calc-btn {
+  width: 100%;
+  padding: 15px;
+  background: var(--accent);
+  color: #0d0f14;
+  border: none;
+  border-radius: 11px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  letter-spacing: 0.01em;
+  margin-top: 20px;
+}
+
+.calc-btn:hover { opacity: 0.88; }
+.calc-btn:active { transform: scale(0.99); }
+
+/* RESULTS */
+.results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.results.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media(max-width:600px){ .results { grid-template-columns: 1fr; } }
+
+.result-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+}
+
+.result-card.highlight {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.result-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.result-card.highlight .result-label { color: var(--accent); }
+
+.result-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.result-card.highlight .result-value { color: var(--accent); }
+
+.result-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* FORMULA BAR */
+.formula-bar {
+  margin-top: 20px;
+  padding: 14px 18px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  display: none;
+}
+
+.formula-bar.show { display: block; }
+.formula-bar strong { color: var(--accent); font-family: monospace; }
+
+/* CONTENT */
+.content-section {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px 80px;
+}
+
+.content-section h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-top: 48px;
+  margin-bottom: 14px;
+  color: var(--text);
+}
+
+.content-section h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 28px;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+.content-section p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.85;
+  margin-bottom: 12px;
+}
+
+.content-section p strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.content-section ul, .content-section ol {
+  padding-left: 20px;
+  margin-bottom: 16px;
+}
+
+.content-section li {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+  margin-bottom: 6px;
+}
+
+/* INFO GRID */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.info-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.tile-icon {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.tile-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.tile-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* TAX TABLE */
+.tax-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  font-size: 14px;
+}
+
+.tax-table th {
+  background: var(--surface-alt);
+  color: var(--muted);
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.tax-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(42,47,61,0.5);
+  color: var(--muted);
+}
+
+.tax-table td:first-child { color: var(--text); font-weight: 500; }
+
+.tax-table tr:last-child td { border-bottom: none; }
+
+.tax-rate-badge {
+  display: inline-block;
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* FAQ */
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.faq-q {
+  padding: 16px 20px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  transition: background 0.2s;
+  user-select: none;
+  list-style: none;
+}
+
+.faq-q:hover { background: var(--surface-alt); }
+
+.faq-q::after {
+  content: '+';
+  font-size: 18px;
+  color: var(--accent);
+  font-weight: 400;
+  flex-shrink: 0;
+  margin-left: 12px;
+  transition: transform 0.2s;
+}
+
+details[open] .faq-q::after { transform: rotate(45deg); }
+
+.faq-a {
+  padding: 0 20px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+  background: var(--surface);
+}
+
+/* STEP CARDS */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.step-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.step-num {
+  width: 32px; height: 32px;
+  flex-shrink: 0;
+  background: var(--accent-dim);
+  border: 1px solid rgba(0,229,160,0.25);
+  color: var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.step-text strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+.step-text span { font-size: 13px; color: var(--muted); }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 28px 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+footer a { color: var(--accent); text-decoration: none; }
+
+/* ERROR */
+.error-msg {
+  background: rgba(255,107,107,0.1);
+  border: 1px solid rgba(255,107,107,0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--danger);
+  margin-top: 12px;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo-mark">RT</div>
+  <div class="logo-text">Reverse<span>Tax</span></div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">Free Online Tool</div>
+  <h1>Reverse Sales Tax<br><em>Calculator Online</em></h1>
+  <p class="hero-sub">Enter any tax-inclusive price and get the original pre-tax amount in one click — works for every country.</p>
+</section>
+
+<!-- CALCULATOR -->
+<div class="calc-wrap">
+  <div class="calc-card">
+
+    <div class="field-row">
+      <div class="field">
+        <label>Total Price (Tax Included)</label>
+        <div class="input-box">
+          <span class="input-prefix">$</span>
+          <input type="number" id="total" placeholder="e.g. 118.00" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="field">
+        <label>Select Your Country</label>
+        <div class="input-box">
+          <span class="input-prefix">🌍</span>
+          <select id="region" onchange="applyCountry()">
+            <option value="">— Choose a country —</option>
+            <optgroup label="South Asia">
+              <option value="18">Pakistan – GST 18%</option>
+              <option value="18">India – GST 18%</option>
+              <option value="15">Bangladesh – VAT 15%</option>
+            </optgroup>
+            <optgroup label="East Asia & Pacific">
+              <option value="13">China – VAT 13%</option>
+              <option value="10">Japan – Consumption Tax 10%</option>
+              <option value="10">South Korea – VAT 10%</option>
+              <option value="10">Australia – GST 10%</option>
+              <option value="15">New Zealand – GST 15%</option>
+            </optgroup>
+            <optgroup label="Middle East">
+              <option value="5">UAE – VAT 5%</option>
+              <option value="15">Saudi Arabia – VAT 15%</option>
+              <option value="15">Qatar – VAT 15%</option>
+            </optgroup>
+            <optgroup label="Europe">
+              <option value="20">United Kingdom – VAT 20%</option>
+              <option value="19">Germany – VAT 19%</option>
+              <option value="20">France – TVA 20%</option>
+              <option value="22">Italy – IVA 22%</option>
+              <option value="21">Spain – IVA 21%</option>
+              <option value="25">Sweden – VAT 25%</option>
+              <option value="24">Norway – VAT 24%</option>
+              <option value="21">Netherlands – BTW 21%</option>
+              <option value="25">Denmark – VAT 25%</option>
+              <option value="23">Poland – VAT 23%</option>
+            </optgroup>
+            <optgroup label="Americas">
+              <option value="7.5">USA – Avg. Sales Tax 7.5%</option>
+              <option value="5">Canada – GST 5%</option>
+              <option value="13">Canada – HST 13%</option>
+              <option value="16">Mexico – IVA 16%</option>
+              <option value="12">Brazil – ICMS 12%</option>
+              <option value="21">Argentina – IVA 21%</option>
+            </optgroup>
+            <optgroup label="Africa">
+              <option value="15">South Africa – VAT 15%</option>
+              <option value="7.5">Nigeria – VAT 7.5%</option>
+              <option value="14">Egypt – VAT 14%</option>
+              <option value="16">Kenya – VAT 16%</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">or enter custom rate</div>
+
+    <div class="field">
+      <label>Custom Tax Rate (%)</label>
+      <div class="input-box">
+        <span class="input-prefix">%</span>
+        <input type="number" id="taxRate" placeholder="e.g. 8.5" min="0" max="100" step="0.01">
+      </div>
+    </div>
+
+    <div class="error-msg" id="errMsg">Please enter a valid price and tax rate before calculating.</div>
+
+    <button class="calc-btn" onclick="calculate()">Calculate Original Price →</button>
+
+    <div class="results" id="results">
+      <div class="result-card highlight">
+        <div class="result-label">Original Price</div>
+        <div class="result-value" id="resOriginal">—</div>
+        <div class="result-sub">Before tax</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Tax Amount</div>
+        <div class="result-value" id="resTax">—</div>
+        <div class="result-sub">Tax paid</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Tax Rate</div>
+        <div class="result-value" id="resRate">—</div>
+        <div class="result-sub">Applied rate</div>
+      </div>
+    </div>
+
+    <div class="formula-bar" id="formulaBar">
+      Formula used: <strong>Original = Total ÷ (1 + Rate/100)</strong> &nbsp;|&nbsp; Tax = Total − Original
+    </div>
+
+  </div>
+</div>
+
+<!-- SEO CONTENT -->
+<section class="content-section">
+
+  <h2>What Is a Reverse Sales Tax Calculator Online?</h2>
+  <p>A <strong>reverse sales tax calculator online</strong> is a financial tool designed to extract the original pre-tax price from a tax-inclusive total. Unlike a standard sales tax calculator that adds tax on top of a base price, this tool works backwards — given the final amount the customer paid, it tells you exactly what portion was the actual product cost and what portion was tax.</p>
+  <p>This type of tool is also known as a <strong>reverse VAT calculator</strong>, <strong>tax-back calculator</strong>, or <strong>pre-tax price finder</strong>. It's widely used by businesses, accountants, freelancers, and everyday consumers in countries where taxes like VAT (Value Added Tax) and GST (Goods and Services Tax) are embedded directly into the listed price.</p>
+  <p>Whether you're reconciling a receipt, preparing an invoice, or analyzing business expenses, understanding the tax breakdown is essential — and this calculator makes that process instant and error-free.</p>
+
+  <h2>The Reverse Sales Tax Formula Explained</h2>
+  <p>The mathematical formula behind this tool is straightforward and trusted by accountants and finance professionals worldwide:</p>
+  <p><strong>Original Price = Total Price ÷ (1 + Tax Rate / 100)</strong></p>
+  <p><strong>Tax Amount = Total Price − Original Price</strong></p>
+
+  <h3>Step-by-Step Example</h3>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-text">
+        <strong>Identify your total amount</strong>
+        <span>Suppose you paid PKR 1,180 for a product in Pakistan with 18% GST included.</span>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <strong>Apply the reverse formula</strong>
+        <span>Original Price = 1,180 ÷ (1 + 18/100) = 1,180 ÷ 1.18 = PKR 1,000.00</span>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-text">
+        <strong>Calculate the tax portion</strong>
+        <span>Tax Amount = 1,180 − 1,000 = PKR 180.00 (the GST you paid)</span>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div class="step-text">
+        <strong>Use the result</strong>
+        <span>Record PKR 1,000 as your base cost and PKR 180 as claimable input tax.</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>Why You Need a Reverse Sales Tax Calculator</h2>
+  <p>Most prices consumers see in stores, on websites, and in invoices already include the local tax. This means if you want to know the true base cost of something — for accounting, comparison shopping, or tax reporting — you need to reverse-engineer the price. Here's why different groups of people rely on this tool daily:</p>
+
+  <div class="info-grid">
+    <div class="info-tile">
+      <div class="tile-icon">🧾</div>
+      <div class="tile-title">Business Owners</div>
+      <div class="tile-desc">Separate input tax from gross purchase amounts to correctly file VAT returns and manage cash flow.</div>
+    </div>
+    <div class="info-tile">
+      <div class="tile-icon">📊</div>
+      <div class="tile-title">Accountants & CFOs</div>
+      <div class="tile-desc">Reconcile expense reports, validate supplier invoices, and prepare accurate financial statements.</div>
+    </div>
+    <div class="info-tile">
+      <div class="tile-icon">🛒</div>
+      <div class="tile-title">E-Commerce Sellers</div>
+      <div class="tile-desc">Price products correctly in different tax jurisdictions and calculate net revenue after tax deductions.</div>
+    </div>
+    <div class="info-tile">
+      <div class="tile-icon">💼</div>
+      <div class="tile-title">Freelancers</div>
+      <div class="tile-desc">Issue correct invoices showing base fee and tax separately, as required by many tax authorities.</div>
+    </div>
+    <div class="info-tile">
+      <div class="tile-icon">✈️</div>
+      <div class="tile-title">Travelers</div>
+      <div class="tile-desc">Understand how much tax was paid on purchases abroad and calculate VAT refund eligibility.</div>
+    </div>
+    <div class="info-tile">
+      <div class="tile-icon">🎓</div>
+      <div class="tile-title">Students</div>
+      <div class="tile-desc">Practice real-world tax calculations for finance, economics, and accounting courses.</div>
+    </div>
+  </div>
+
+  <h2>Global Tax Rates at a Glance</h2>
+  <p>Tax systems vary dramatically by country. The table below shows standard VAT, GST, or sales tax rates for major economies. Use these rates with our reverse sales tax calculator online to get accurate pre-tax prices anywhere in the world.</p>
+
+  <table class="tax-table">
+    <thead>
+      <tr>
+        <th>Country</th>
+        <th>Tax Type</th>
+        <th>Standard Rate</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Pakistan</td><td>GST</td><td><span class="tax-rate-badge">18%</span></td><td>Applies on most goods & services</td></tr>
+      <tr><td>India</td><td>GST</td><td><span class="tax-rate-badge">18%</span></td><td>Multiple slabs: 5%, 12%, 18%, 28%</td></tr>
+      <tr><td>UAE</td><td>VAT</td><td><span class="tax-rate-badge">5%</span></td><td>Introduced in 2018</td></tr>
+      <tr><td>Saudi Arabia</td><td>VAT</td><td><span class="tax-rate-badge">15%</span></td><td>Raised from 5% in 2020</td></tr>
+      <tr><td>United Kingdom</td><td>VAT</td><td><span class="tax-rate-badge">20%</span></td><td>Reduced rate 5% for some goods</td></tr>
+      <tr><td>Germany</td><td>VAT (MwSt)</td><td><span class="tax-rate-badge">19%</span></td><td>Reduced 7% for food/books</td></tr>
+      <tr><td>France</td><td>TVA</td><td><span class="tax-rate-badge">20%</span></td><td>Reduced rates 5.5% and 10%</td></tr>
+      <tr><td>USA</td><td>Sales Tax</td><td><span class="tax-rate-badge">0–10.25%</span></td><td>Varies by state; added at checkout</td></tr>
+      <tr><td>Canada</td><td>GST/HST</td><td><span class="tax-rate-badge">5–15%</span></td><td>Varies by province</td></tr>
+      <tr><td>Australia</td><td>GST</td><td><span class="tax-rate-badge">10%</span></td><td>Included in all displayed prices</td></tr>
+      <tr><td>Japan</td><td>Consumption Tax</td><td><span class="tax-rate-badge">10%</span></td><td>Reduced 8% on food/drink</td></tr>
+      <tr><td>Sweden</td><td>VAT (Moms)</td><td><span class="tax-rate-badge">25%</span></td><td>One of Europe's highest rates</td></tr>
+    </tbody>
+  </table>
+
+  <h2>VAT vs GST vs Sales Tax — What's the Difference?</h2>
+  <p>When using a reverse sales tax calculator online, it helps to understand the three main tax structures used globally. While the reverse calculation method is the same for all three, how the tax is applied differs:</p>
+
+  <h3>VAT (Value Added Tax)</h3>
+  <p>Used across Europe, the Middle East, and many parts of Asia and Africa. VAT is charged at each stage of production and distribution, with businesses claiming back the tax they paid (input tax) and remitting only the net amount. For consumers, the VAT is baked into the displayed price. Countries like the UK (20%), Germany (19%), and UAE (5%) use this system.</p>
+
+  <h3>GST (Goods and Services Tax)</h3>
+  <p>Common in countries like Pakistan, India, Australia, Canada, and New Zealand. GST functions similarly to VAT but is typically a single-rate system applied at the point of sale. In Pakistan, the standard GST rate is 18%. In Australia, GST is 10% and is always included in retail prices, making reverse calculation a daily need for businesses.</p>
+
+  <h3>Sales Tax (USA Model)</h3>
+  <p>The United States uses a different system where sales tax is <em>not</em> included in the displayed price — it's added at the point of checkout. However, reverse calculation is still useful when working with receipts, determining tax paid, or pricing across multiple states with different rates. Rates range from 0% (Oregon, Montana) to over 10% in some California cities.</p>
+
+  <h2>Common Use Cases for Reverse Tax Calculation</h2>
+  <ul>
+    <li><strong>Invoice reconciliation:</strong> When a supplier invoice shows only the total, split it into net amount and tax for accurate bookkeeping.</li>
+    <li><strong>VAT return filing:</strong> Business owners need to identify the input tax portion of every purchase to claim VAT credits.</li>
+    <li><strong>Cross-border pricing:</strong> International sellers use reverse calculation to price products consistently across different tax jurisdictions.</li>
+    <li><strong>Expense reporting:</strong> Employees submitting expense claims separate the base cost from recoverable tax.</li>
+    <li><strong>Tax refund claims:</strong> Tourists visiting countries with VAT refund programs (like the EU) use reverse calculation to confirm how much tax they are eligible to recover.</li>
+    <li><strong>Margin analysis:</strong> Retailers and distributors analyze true product margins by stripping tax from revenue figures.</li>
+    <li><strong>Audit preparation:</strong> Accountants verifying historical transactions where only gross amounts were recorded.</li>
+  </ul>
+
+  <h2>How to Use This Reverse Sales Tax Calculator Online</h2>
+  <p>This tool is built for speed and accuracy. Follow these steps:</p>
+  <ol style="padding-left:20px; color: var(--muted); font-size: 15px; line-height: 2;">
+    <li>Enter the <strong>total price</strong> you paid (including tax) in the first field.</li>
+    <li>Either <strong>select your country</strong> from the dropdown — the tax rate will auto-fill — or enter a <strong>custom tax rate</strong> if you know the exact percentage.</li>
+    <li>Click <strong>Calculate Original Price</strong>.</li>
+    <li>Instantly see your <strong>original pre-tax price</strong>, the <strong>tax amount</strong>, and the <strong>applied rate</strong>.</li>
+  </ol>
+  <p>No registration, no data storage, no ads. Everything runs directly in your browser.</p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <details class="faq-item">
+    <summary class="faq-q">What is the difference between a reverse tax calculator and a regular tax calculator?</summary>
+    <div class="faq-a">A regular tax calculator starts with the base (pre-tax) price and adds tax to find the final price. A reverse sales tax calculator does the opposite — it starts with the final price (tax included) and works backwards to find the original price before tax was added. Both use the same formula, just in different directions.</div>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-q">Is this reverse sales tax calculator accurate?</summary>
+    <div class="faq-a">Yes. It uses the standard financial formula: Original Price = Total ÷ (1 + Tax Rate / 100). This is the same formula used in professional accounting software and certified by tax authorities worldwide. Accuracy depends on entering the correct tax rate for your region.</div>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-q">Can I use this for VAT refund calculations?</summary>
+    <div class="faq-a">Absolutely. Travelers and tourists eligible for VAT refunds (common in the EU and UK) can use this tool to calculate the VAT component of their purchases. Enter the total paid and your country's VAT rate to find out exactly how much VAT you are owed back.</div>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-q">Does this tool work for Pakistan's 18% GST?</summary>
+    <div class="faq-a">Yes. Pakistan is listed in the country dropdown with its standard 18% GST rate pre-selected. Simply enter your total price, select Pakistan, and click calculate to instantly see the pre-GST amount and the tax paid.</div>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-q">Can I enter a custom tax rate?</summary>
+    <div class="faq-a">Yes. The custom rate field accepts any percentage, including decimals (e.g., 8.5%, 6.25%, 17.5%). This is useful for US state-specific rates, reduced VAT rates on certain product categories, or any non-standard tax rate.</div>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-q">Does this calculator store my data?</summary>
+    <div class="faq-a">No. This tool runs entirely in your browser. No data is sent to any server, no cookies are set, and nothing is stored. Your calculations are completely private.</div>
+  </details>
+
+  <details class="faq-item">
+    <summary class="faq-q">What currencies does this support?</summary>
+    <div class="faq-a">The tool is currency-agnostic — it works with any currency. The displayed symbol is $ as a placeholder, but you can enter amounts in PKR, USD, EUR, GBP, INR, AED, or any other currency. The mathematical result is the same regardless of currency.</div>
+  </details>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Reverse Sales Tax Calculator Online &mdash; Free global tax tool. Not financial advice.</p>
+  <p style="margin-top:6px; font-size:12px;">For official tax guidance, consult your local tax authority or a certified accountant.</p>
+</footer>
+
+<script>
+function applyCountry() {
+  const val = document.getElementById('region').value;
+  if (val) document.getElementById('taxRate').value = val;
+}
+
+function calculate() {
+  const totalEl = document.getElementById('total');
+  const rateEl  = document.getElementById('taxRate');
+  const errEl   = document.getElementById('errMsg');
+  const resEl   = document.getElementById('results');
+  const fmEl    = document.getElementById('formulaBar');
+
+  const total = parseFloat(totalEl.value);
+  const rate  = parseFloat(rateEl.value);
+
+  errEl.style.display = 'none';
+
+  if (isNaN(total) || isNaN(rate) || total <= 0 || rate < 0) {
+    errEl.style.display = 'block';
+    resEl.classList.remove('visible');
+    return;
+  }
+
+  const original = total / (1 + rate / 100);
+  const tax = total - original;
+
+  const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  document.getElementById('resOriginal').textContent = fmt(original);
+  document.getElementById('resTax').textContent      = fmt(tax);
+  document.getElementById('resRate').textContent     = rate.toFixed(2) + '%';
+
+  resEl.classList.add('visible');
+  fmEl.classList.add('show');
+}
+
+// Allow Enter key to trigger calculation
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') calculate();
+});
+</script>
+</body>
+</html>
